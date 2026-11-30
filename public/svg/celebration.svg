@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+    .sp { animation: spin 4s linear infinite; transform-origin: 100px 100px; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#1e2c3a"/>
+  <g class="sp">
+    <circle cx="100" cy="34" r="16" fill="#ff5252"/>
+    <circle cx="38" cy="66" r="14" fill="#ffd740"/>
+    <circle cx="38" cy="134" r="14" fill="#40c4ff"/>
+    <circle cx="100" cy="174" r="16" fill="#69f0ae"/>
+    <circle cx="166" cy="134" r="14" fill="#e040fb"/>
+    <circle cx="166" cy="66" r="14" fill="#ffab40"/>
+  </g>
+  <circle cx="100" cy="100" r="34" fill="#fff" style="animation:pulse 1.2s ease-in-out infinite"/>
+</svg>

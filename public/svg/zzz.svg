@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes drift { 0%{transform:translateX(0); opacity:0} 20%{opacity:.9} 80%{opacity:.9} 100%{transform:translateX(40px); opacity:0} }
+    @keyframes sleep { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
+    .z1 { animation: drift 2.4s ease-in-out infinite; font-size:26px; font-family:Arial; font-weight:700; fill:#90caf9; }
+    .z2 { animation: drift 2.4s ease-in-out .8s infinite; font-size:20px; font-family:Arial; font-weight:700; fill:#64b5f6; }
+    .z3 { animation: drift 2.4s ease-in-out 1.6s infinite; font-size:15px; font-family:Arial; font-weight:700; fill:#42a5f5; }
+  </style>
+  <rect width="200" height="200" rx="40" fill="#1a237e"/>
+  <circle cx="100" cy="126" r="52" fill="#283593"/>
+  <path d="M110 82 a64 64 0 0 1 0 56" stroke="#5c6bc0" stroke-width="4" fill="none"/>
+  <path d="M66 82 a64 64 0 0 0 -28 34 a66 66 0 0 0 8 36" stroke="#7986cb" stroke-width="4" fill="none"/>
+  <circle cx="84" cy="116" r="5" fill="#000" opacity=".6"/>
+  <circle cx="116" cy="116" r="5" fill="#000" opacity=".6"/>
+  <text x="128" y="72" class="z1">Z</text>
+  <text x="138" y="54" class="z2">z</text>
+  <text x="146" y="40" class="z3">z</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes wig { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-14deg)} }
+    @keyframes twinkle { 0%,100%{opacity:1} 50%{opacity:.15} }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#1565c0"/>
+  <g style="animation:wig 1.6s ease-in-out infinite; transform-origin:100px 150px">
+    <circle cx="100" cy="108" r="54" fill="#b3e5fc"/>
+    <circle cx="78" cy="95" r="9" fill="#263238"/>
+    <circle cx="122" cy="95" r="9" fill="#263238"/>
+    <circle cx="78" cy="95" r="3.5" fill="#fff"/>
+    <circle cx="122" cy="95" r="3.5" fill="#fff"/>
+    <path d="M75 128 Q100 145 125 128" stroke="#263238" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M160 46 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff" style="animation:twinkle 1.2s ease-in-out infinite"/>
+</svg>

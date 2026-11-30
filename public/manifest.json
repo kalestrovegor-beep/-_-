@@ -1,0 +1,21 @@
+{
+  "name": "МЕССЕНДЖЕР",
+  "short_name": "Мессенджер",
+  "description": "Твой мессенджер: чат, статусы, стикеры, звонки и видеодоска",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1621",
+  "theme_color": "#17212b",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

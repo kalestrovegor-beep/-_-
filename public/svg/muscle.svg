@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes pump { 0%,100%{transform:scale(1)} 45%{transform:scale(1.12)} }
+    .b { animation: pump 1.2s ease-in-out infinite; transform-origin:100px 100px; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#bf360c"/>
+  <g class="b">
+    <circle cx="100" cy="100" r="62" fill="#ffe0b2"/>
+    <path d="M100 46 a54 54 0 0 0 0 108 a54 54 0 0 0 0 -108z" fill="#ffcc80"/>
+    <ellipse cx="100" cy="128" rx="38" ry="22" fill="#ff8f00"/>
+    <ellipse cx="100" cy="116" rx="26" ry="14" fill="#e65100"/>
+    <path d="M70 42 c18 4 24 22 6 26 M132 44 c-16 6 -20 24 -4 28" stroke="#4e342e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>МЕССЕНДЖЕР</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<meta name="theme-color" content="#0e1621">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-bubble">
+        <svg viewBox="0 0 24 24" width="52" height="52"><path fill="#fff" d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2-.2 1.6-.8 3-1.9 3.7 2.9-.1 5.2-1.3 6.5-2.5 2.8.8 5.1.8 7.3-.6 2.1-1.4 3.3-4.1 3.3-7.8C21 6.1 17.5 2 12 2z"/></svg>
+      </div>
+      <h1>МЕССЕНДЖЕР</h1>
+      <p>Чат, статусы, стикеры и видеозвонки с доской</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Вход</button>
+      <button class="auth-tab" data-tab="register">Регистрация</button>
+    </div>
+
+    <form id="auth-form">
+      <input id="auth-name" type="text" placeholder="Ваше имя (ник)" autocomplete="username" required>
+      <input id="auth-pass" type="password" placeholder="Пароль" autocomplete="current-password" required>
+      <button class="btn btn-primary btn-block" type="submit" id="auth-submit">Войти</button>
+      <div id="auth-error" class="auth-error"></div>
+    </form>
+
+    <div class="auth-hint">
+      Сервер может находиться в облаке — мессенджер работает, даже когда твой ПК выключен.
+    </div>
+  </div>
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+<div id="app" class="app hidden">
+
+  <!-- Сайдбар -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <span class="brand">МЕССЕНДЖЕР</span>
+    </div>
+
+    <div class="sb-profile" id="my-profile">
+      <div class="avatar" id="my-avatar">?</div>
+      <div class="sb-profile-info">
+        <div class="sb-name" id="my-name">—</div>
+        <div class="sb-status" id="my-status-sb"></div>
+      </div>
+      <button class="icon-btn" id="btn-status-edit" title="Изменить статус">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.42l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.82z"/></svg>
+      </button>
+    </div>
+
+    <div class="sb-search">
+      <svg viewBox="0 0 24 24" width="16" height="16" class="search-ico"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="search-input" type="text" placeholder="Поиск">
+    </div>
+
+    <div class="online-caption">В сети (<span id="online-count">0</span>)</div>
+
+    <ul class="user-list" id="user-list">
+      <!-- пользователи добавляются скриптом -->
+      <li class="empty">Никого нет в сети</li>
+    </ul>
+
+    <div class="sb-foot">
+      <span id="conn-status" class="conn ok">● Онлайн</span>
+      <button class="btn btn-ghost btn-sm" id="btn-logout">Выйти</button>
+    </div>
+  </aside>
+
+  <!-- Главная область -->
+  <main class="main">
+    <header class="chat-head">
+      <div class="chat-head-user" id="chat-head-user">
+        <div class="avatar" id="head-avatar">?</div>
+        <div class="chat-head-info">
+          <div class="chat-title" id="head-title">Чат</div>
+          <div class="chat-sub" id="head-sub"></div>
+        </div>
+      </div>
+      <div class="chat-actions">
+        <button class="icon-btn" id="btn-call" title="Аудиозвонок">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-video" title="Видеозвонок">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Сообщения -->
+    <div class="messages" id="messages"></div>
+
+    <!-- Панель ввода -->
+    <div class="composer">
+      <button class="icon-btn" id="btn-emoji" title="Эмодзи">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM12 17.5c-2.5 0-4.5-1.5-5.2-3.5h10.4c-.7 2-2.7 3.5-5.2 3.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-sticker" title="Стикеры">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M18.5 2h-13A2.5 2.5 0 0 0 3 4.5v15A2.5 2.5 0 0 0 5.5 22H13l8-8V4.5A2.5 2.5 0 0 0 18.5 2zM13 21.5V13h8.5L13 21.5z"/></svg>
+      </button>
+      <div class="composer-input-wrap">
+        <input id="msg-input" type="text" placeholder="Сообщение" autocomplete="off">
+        <label class="clip-btn" title="Вложение">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg>
+          <input type="file" id="file-input" accept="image/*,video/*" hidden>
+        </label>
+      </div>
+      <button class="btn btn-send" id="btn-send" title="Отправить">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#fff" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- ПАНЕЛЬ ЭМОДЗИ -->
+<div class="panel-overlay hidden" id="emoji-overlay"></div>
+<div class="panel emoji-panel hidden" id="emoji-panel"><h4>Эмодзи</h4><div id="emoji-grid"></div></div>
+
+<!-- ПАНЕЛЬ СТИКЕРОВ -->
+<div class="panel sticker-panel hidden" id="sticker-panel">
+  <h4>Стикеры</h4>
+  <div class="sticker-grid" id="sticker-grid"></div>
+</div>
+
+<!-- МОДАЛКА СТАТУСА -->
+<div class="modal hidden" id="status-modal">
+  <div class="modal-card">
+    <h3>Ваш статус</h3>
+    <div class="status-options">
+      <div class="status-opt" data-mini="🔥">🔥</div>
+      <div class="status-opt" data-mini="❤️">❤️</div>
+      <div class="status-opt" data-mini="🎉">🎉</div>
+      <div class="status-opt" data-mini="⚡">⚡</div>
+      <div class="status-opt" data-mini="🌙">🌙</div>
+      <div class="status-opt" data-mini="💪">💪</div>
+    </div>
+    <textarea id="status-text" placeholder="Настроение, статус, текст…"></textarea>
+    <label class="btn btn-ghost btn-sm">📷 Фото/видео для статуса<input type="file" id="status-media" accept="image/*,video/*" hidden></label>
+    <div class="md-btns">
+      <button class="btn btn-ghost" id="btn-status-clear">Очистить</button>
+      <button class="btn btn-primary" id="btn-status-save">Сохранить</button>
+    </div>
+    <div id="status-media-preview"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ -->
+<div class="modal hidden" id="profile-modal">
+  <div class="modal-card small">
+    <div class="pm-avatar" id="pm-avatar">?</div>
+    <h3 id="pm-name">—</h3>
+    <div class="pm-status" id="pm-status">Нет статуса</div>
+    <div class="pm-status-media" id="pm-status-media"></div>
+    <div class="md-btns">
+      <button class="btn btn-primary" id="btn-pm-call">📞 Позвонить</button>
+      <button class="btn btn-ghost" id="btn-pm-close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ ЗВОНКА -->
+<div class="call-overlay hidden" id="call-overlay">
+  <div class="call-videos">
+    <video id="remote-video" autoplay playsinline></video>
+    <video id="local-video" autoplay playsinline muted></video>
+  </div>
+  <div class="call-controls" id="call-controls">
+    <button class="call-btn" id="call-toggle-mic" title="Микрофон">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <button class="call-btn" id="call-toggle-cam" title="Камера">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+    </button>
+    <button class="call-btn btn-danger round" id="call-hangup" title="Завершить">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 9c-1.6 0-3.2.15-4.75.45V13a1 1 0 0 1-.6.9c-1.2.5-2.4 1.2-3.5 2.1a1 1 0 0 1-1.2 0 .74.74 0 0 1-.18-.17 17.5 17.5 0 0 1 0-5.66c.04-.33.16-.6.39-.8.9-1.4 2.1-2.5 3.5-3.3A14.5 14.5 0 0 1 12 6c2.6 0 5 .65 7.2 1.8 1.4.9 2.6 1.9 3.5 3.3.23.2.35.47.39.8a17.5 17.5 0 0 1 0 5.66.74.74 0 0 1-.18.17 1 1 0 0 1-1.2 0c-1.1-.9-2.3-1.6-3.5-2.1a1 1 0 0 1-.6-.9V9.45C15.2 9.15 13.6 9 12 9z"/></svg>
+    </button>
+    <button class="call-btn" id="call-toggle-screen" title="Демонстрация экрана">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+    </button>
+    <button class="call-btn" id="call-toggle-board" title="Видеодоска">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M3 3h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-8l2 2v2H9v-2l2-2H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ВИДЕОДОСКА (как в PlugNMeet) -->
+<div class="board-overlay hidden" id="board-overlay">
+  <div class="board-toolbar">
+    <span class="board-title">✏️ Видеодоска</span>
+    <div class="board-tools">
+      <button class="board-tool active" data-tool="pen" title="Ручка">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.42l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.82z"/></svg>
+      </button>
+      <button class="board-tool" data-tool="eraser" title="Ластик">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.24 3.56a2 2 0 0 1 2.83 0l1.37 1.37a2 2 0 0 1 0 2.83L13 15.96 8.04 11l8.2-7.44zM5.1 14.3l4.6-4.6 4.6 4.6-3.1 3.1a2 2 0 0 1-1.41.59H7.83a2 2 0 0 1-1.42-.59l-1.3-1.3a2 2 0 0 1 0-2.83z"/></svg>
+      </button>
+      <button class="board-tool" data-tool="clear" title="Очистить">🗑</button>
+      <label class="color-picker" title="Цвет">
+        <input type="color" id="board-color" value="#ffffff">
+      </label>
+    </div>
+    <button class="board-close" id="board-close">✕</button>
+  </div>
+  <canvas id="board-canvas"></canvas>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>

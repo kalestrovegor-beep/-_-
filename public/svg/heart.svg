@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes beat { 0%,100%{transform:scale(1)} 30%{transform:scale(1.18)} }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+    .h { animation: beat 1s ease-in-out infinite; transform-origin:100px 110px; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#c62828"/>
+  <g class="h">
+    <path d="M100 168 C 70 148 40 122 40 92 A34 34 0 0 1 100 74 A34 34 0 0 1 160 92 C160 122 130 148 100 168z" fill="#ff5252"/>
+  </g>
+  <circle cx="62" cy="46" r="8" fill="#ff8a80" style="animation:pulse 1.4s ease-in-out infinite"/>
+  <circle cx="150" cy="40" r="6" fill="#ff8a80" style="animation:pulse 1.4s ease-in-out .3s infinite"/>
+</svg>

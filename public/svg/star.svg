@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes shine { 0%{opacity:.2; transform:scale(.7)} 50%{opacity:1; transform:scale(1.1)} 100%{opacity:.2; transform:scale(.7)} }
+    .s { animation: shine 1.6s ease-in-out infinite; transform-origin:100px 100px; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#f9a825"/>
+  <g class="s">
+    <path d="M100 30 L120 80 L175 82 L131 115 L145 168 L100 138 L55 168 L69 115 L25 82 L80 80 Z" fill="#fff176" stroke="#fbc02d" stroke-width="3"/>
+  </g>
+  <circle cx="40" cy="40" r="5" fill="#fff" opacity=".8"/>
+  <circle cx="162" cy="150" r="6" fill="#fff" opacity=".7"/>
+</svg>

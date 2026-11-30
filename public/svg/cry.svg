@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes drop { 0%{transform:translateY(-6px); opacity:0} 40%{opacity:1} 100%{transform:translateY(6px); opacity:0} }
+    .d1 { animation: drop 1.6s ease-in-out infinite; }
+    .d2 { animation: drop 1.6s ease-in-out .3s infinite; }
+    .d3 { animation: drop 1.6s ease-in-out .6s infinite; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#283593"/>
+  <g>
+    <path d="M100 52 a42 42 0 0 1 0 84 a42 42 0 0 1 0 -84z" fill="#e8eaf6"/>
+    <path d="M78 98 l7 8 9 -12 M115 98 l7 8 9 -12" stroke="#1a237e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M82 128 Q100 140 118 122" stroke="#1a237e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M58 60 q6 18 20 28 q-8 -20 -20 -28z" fill="#40c4ff" class="d1"/>
+  <path d="M150 58 q6 18 20 28 q-8 -20 -20 -28z" fill="#40c4ff" class="d2"/>
+  <path d="M104 38 q5 14 16 22 q-6 -16 -16 -22z" fill="#40c4ff" class="d3"/>
+</svg>

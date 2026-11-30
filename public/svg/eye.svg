@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes blink { 0%,100%{transform:scaleY(.12)} 15%,85%{transform:scaleY(1)} }
+    .eye { animation: blink 4s ease-in-out infinite; }
+  </style>
+  <rect width="200" height="200" rx="40" fill="#263238"/>
+  <circle cx="100" cy="100" r="62" fill="#fff" class="eye"/>
+  <circle cx="100" cy="100" r="38" fill="#3e2723"/>
+  <circle cx="100" cy="100" r="22" fill="#000"/>
+  <circle cx="112" cy="88" r="9" fill="#fff"/>
+  <circle cx="100" cy="38" r="6" fill="#80cbc4"/>
+</svg>

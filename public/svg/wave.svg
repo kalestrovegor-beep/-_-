@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes wave { 0%,100%{transform:rotate(0)} 20%{transform:rotate(18deg)} 40%{transform:rotate(0)} 60%{transform:rotate(18deg)} }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .w { animation: wave 2.2s ease-in-out infinite; transform-origin:120px 150px; }
+    .b { animation: bob 2.2s ease-in-out infinite; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#0277bd"/>
+  <g class="b">
+    <circle cx="100" cy="118" r="46" fill="#b3e5fc"/>
+    <circle cx="86" cy="106" r="7" fill="#263238"/>
+    <circle cx="114" cy="106" r="7" fill="#263238"/>
+    <path d="M90 132 Q100 140 110 132" stroke="#263238" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <g class="w">
+    <path d="M118 108 a24 24 0 0 1 40 8 c 22 6 26 34 4 40 l -50 2 z" fill="#ffcc80"/>
+    <path d="M108 96 a20 20 0 0 1 30 8" stroke="#ffe0b2" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes flick { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.35)} }
+    @keyframes flick2 { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.7)} }
+    .f1 { animation: flick .5s ease-in-out infinite; transform-origin:80px 60px; }
+    .f2 { animation: flick2 .6s ease-in-out infinite; transform-origin:100px 50px; }
+    .f3 { animation: flick .45s ease-in-out .1s infinite; transform-origin:120px 55px; }
+  </style>
+  <circle cx="100" cy="110" r="70" fill="#212121"/>
+  <g class="f1"><path d="M80 70 q-8 -26 6 -44 a38 38 0 0 1 2 46z" fill="#ffb300"/></g>
+  <g class="f2"><path d="M100 60 q0 -30 14 -46 a40 40 0 0 1 1 48z" fill="#ff8f00"/></g>
+  <g class="f3"><path d="M120 68 q8 -22 -2 -42 a38 38 0 0 1 -4 46z" fill="#ff6f00"/></g>
+  <g class="f2">
+    <ellipse cx="100" cy="130" rx="55" ry="34" fill="#ffd54f"/>
+    <ellipse cx="85" cy="112" rx="32" ry="30" fill="#ffe082"/>
+    <ellipse cx="118" cy="112" rx="28" ry="26" fill="#fff8e1"/>
+  </g>
+</svg>

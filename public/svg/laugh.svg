@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    @keyframes wiggle { 0%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} 100%{transform:rotate(-8deg)} }
+    @keyframes eyeBlink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(.1)} }
+    .w { animation: wiggle 1.8s ease-in-out infinite; transform-origin:100px 110px; }
+    .el { animation: eyeBlink 3s infinite; }
+    .er { animation: eyeBlink 3s infinite .1s; }
+  </style>
+  <circle cx="100" cy="100" r="92" fill="#e65100"/>
+  <g class="w">
+    <path d="M100 60 a40 40 0 0 1 0 80 a40 40 0 0 1 0 -80z" fill="#fff3e0"/>
+    <g class="el"><circle cx="86" cy="96" r="7" fill="#4e342e"/><circle cx="86" cy="96" r="3" fill="#fff"/></g>
+    <g class="er"><circle cx="114" cy="96" r="7" fill="#4e342e"/><circle cx="114" cy="96" r="3" fill="#fff"/></g>
+    <path d="M88 124 Q100 136 112 124" stroke="#4e342e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <circle cx="150" cy="48" r="10" fill="#ffd54f" opacity=".9"/>
+  <circle cx="44" cy="44" r="7" fill="#ffd54f" opacity=".7"/>
+</svg>
