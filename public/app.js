@@ -92,19 +92,40 @@ function connect() {
 
   socket.on('message', renderMessage);
 
-  socket.on('who', (names) => {
-    onlineUsers = new Set(names);
+  socket.on('who', ({ online, all }) => {
+    onlineUsers = new Set(online);
+    onlineUsers.add(userName);
+    all.forEach(p => { profiles[p.name] = p; });
+    // боты всегда в сети
+    all.filter(p => p.is_bot).forEach(p => onlineUsers.add(p.name));
     renderUserList();
+    syncMyProfile();
+    refreshSubjects();
   });
 
   socket.on('online', ({ name, value }) => {
-    if (value) onlineUsers.add(name); else onlineUsers.delete(name);
+    if (value) onlineUsers.add(name);
+    else if (!(profiles[name] && profiles[name].is_bot)) onlineUsers.delete(name);
     renderUserList();
+    refreshSubjects();
   });
 
   socket.on('profile', (p) => {
     profiles[p.name] = p;
     refreshSubjects();
+    renderUserList();
+    syncMyProfile();
+  });
+
+  socket.on('bot:update', (p) => {
+    profiles[p.name] = p;
+    onlineUsers.add(p.name);
+    renderUserList();
+  });
+
+  socket.on('bot:removed', (name) => {
+    delete profiles[name];
+    onlineUsers.delete(name);
     renderUserList();
   });
 
@@ -157,7 +178,7 @@ function renderMessage(m) {
   try { time = new Date(m.created_at + 'Z').toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}); } catch(e) {}
 
   const meta = `<div class="msg-meta">
-      ${isMine ? '<span class="deliver">✓✓</span>' : `<span class="msg-author">${esc(m.user_name)}</span>`}
+      ${isMine ? '<span class="deliver">✓✓</span>' : `<span class="msg-author">${esc(displayName(profiles[m.user_name] || {name:m.user_name}))}</span>`}
       <span class="msg-time">${time}</span>
     </div>`;
 
@@ -196,26 +217,34 @@ async function fetchProfiles() {
   // найти всех упомянутых из истории — упрощённо: список online
 }
 
+function displayName(p) {
+  return (p && p.display_name) ? p.display_name : (p ? p.name : '?');
+}
+
 function renderUserList() {
   const list = $('user-list');
   const names = [...onlineUsers].filter(n => n !== userName).sort();
   $('online-count').textContent = onlineUsers.size;
   list.innerHTML = '';
-  if (names.length === 0) {
+  const q = ($('search-input').value || '').toLowerCase();
+  if (names.length === 0 && !q) {
     list.innerHTML = '<li class="empty">Никого нет в сети</li>';
     return;
   }
   names.forEach(n => {
     const p = profiles[n] || { name: n, color: '#2ea7ff', status: '' };
-    const ini = (n[0] || '?').toUpperCase();
+    const dn = displayName(p);
+    const ini = (dn[0] || '?').toUpperCase();
+    const label = (q && dn.toLowerCase().indexOf(q) === -1 && n.toLowerCase().indexOf(q) === -1) ? false : true;
     const li = document.createElement('li');
     li.innerHTML = `
       <div class="avatar" style="background:${p.color}">${esc(ini)}</div>
       <div class="user-meta">
-        <div class="user-name">${esc(n)}</div>
-        <div class="user-st">${esc(p.status || 'в сети')}</div>
+        <div class="user-name">${esc(dn)}</div>
+        <div class="user-st">${esc(p.status || (p.is_bot ? '🤖 бот' : 'в сети'))}</div>
       </div>
-      <span class="dot-online"></span>`;
+      ${p.is_bot ? '<span title="бот">🤖</span>' : '<span class="dot-online"></span>'}`;
+    if (!label) li.style.display = 'none';
     li.onclick = () => openChat(n);
     if (selectedUser === n) li.style.background = 'var(--head)';
     list.appendChild(li);
@@ -225,10 +254,11 @@ function renderUserList() {
 function openChat(name) {
   selectedUser = name;
   const p = profiles[name] || { name, color: '#2ea7ff', status: '' };
-  $('head-title').textContent = name;
-  $('head-avatar').textContent = (name[0]||'?').toUpperCase();
+  $('head-title').textContent = displayName(p);
+  $('head-avatar').textContent = (displayName(p)[0] || '?').toUpperCase();
   $('head-avatar').style.background = p.color;
-  $('head-sub').textContent = onlineUsers.has(name) ? 'в сети' : 'не в сети';
+  if (p.is_bot) $('head-sub').textContent = '🤖 бот';
+  else $('head-sub').textContent = onlineUsers.has(name) ? 'в сети' : 'не в сети';
   appEl.classList.add('got-user');
   renderUserList();
   syncMyProfile();
@@ -243,11 +273,11 @@ function refreshSubjects() {
 
 // ================== МОЙ ПРОФИЛЬ ==================
 function syncMyProfile() {
-  $('my-name').textContent = userName;
-  $('my-avatar').textContent = (userName?.[0] || '?').toUpperCase();
-  $('my-avatar').style.background = myColor;
+  const myP = profiles[userName] || {};
+  $('my-name').textContent = displayName(myP) || userName;
+  $('my-avatar').textContent = (displayName(myP)[0] || '?').toUpperCase();
+  $('my-avatar').style.background = myP.color || myColor;
   const st = $('my-status-sb');
-  const myP = profiles[userName];
   st.textContent = (myP && myP.status) ? myP.status : 'Нажми ✏️ чтобы поставить статус';
 }
 
@@ -454,13 +484,148 @@ function logOut() {
   showAuth();
 }
 
+// ================== НАСТРОЙКИ И БОТЫ (API) ==================
+async function api(url, body, method = 'POST') {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+}
+
+function openSettings() {
+  const myP = profiles[userName] || {};
+  $('set-display-name').value = myP.display_name || '';
+  $('set-color').value = myP.color || myColor || '#2ea7ff';
+  $('set-login').textContent = userName;
+  $('settings-error').textContent = '';
+  $('settings-modal').classList.remove('hidden');
+}
+
+async function saveSettings() {
+  const display_name = $('set-display-name').value.trim();
+  const color = $('set-color').value;
+  const r = await api('/api/profile', { display_name, color });
+  if (!r.ok) { $('settings-error').textContent = r.data.error || 'Ошибка'; return; }
+  profiles[userName] = r.data;
+  myColor = r.data.color || myColor;
+  localStorage.setItem('userColor', myColor);
+  socket.emit('status', { status: profiles[userName]?.status || '', status_type: 'text', status_media: '' });
+  $('settings-modal').classList.add('hidden');
+  syncMyProfile();
+  renderUserList();
+}
+
+// ---------- БОТЫ ----------
+async function openBots() {
+  $('bot-name').value = ''; $('bot-token').value = '';
+  $('bot-error').textContent = '';
+  $('bots-modal').classList.remove('hidden');
+  await loadBots();
+}
+
+async function loadBots() {
+  const r = await api('/api/bot/list', null, 'GET');
+  const list = r.ok ? r.data : [];
+  renderBotList(list);
+}
+
+function renderBotList(bots) {
+  const box = $('bot-list');
+  box.innerHTML = '';
+  if (!bots.length) { box.innerHTML = '<div class="bot-hint">У вас пока нет ботов</div>'; return; }
+  bots.forEach(b => {
+    const item = document.createElement('div');
+    item.className = 'bot-item';
+    item.innerHTML = `
+      <div class="bot-ava">🤖</div>
+      <div class="bot-info">
+        <div class="bot-name">${esc(b.name)}</div>
+        <div class="bot-tok">токен: ${esc(b.bot_token || '—')}</div>
+      </div>
+      <button class="bot-del" data-del="${esc(b.name)}" title="Удалить">✕</button>`;
+    item.querySelector('[data-del]').onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm('Удалить бота?')) return;
+      await api('/api/bot/delete', { name: b.name });
+      loadBots();
+    };
+    // кнопка настроек бота (автоответ)
+    item.onclick = () => openBotConfig(b);
+    box.appendChild(item);
+  });
+}
+
+let editingBot = null;
+async function openBotConfig(b) {
+  editingBot = b;
+  const r = await api('/api/bot/list', null, 'GET');
+  const fresh = (r.ok ? r.data : []).find(x => x.name === b.name) || b;
+  let rules = [];
+  try { const cfg = JSON.parse(fresh.bot_config || '{}'); rules = cfg.rules || []; } catch (e) {}
+  buildBotRules(rules);
+}
+
+function buildBotRules(existingRules) {
+  const box = el(`<div class="bot-rules">
+    <div class="bot-list-title">Правила автопролита</div>
+    <div id="bot-rule-list"></div>
+    <button class="btn btn-ghost btn-sm btn-block" id="btn-rule-add">+ Добавить правило</button>
+    <div class="md-btns"><button class="btn btn-primary" id="btn-rule-save">Сохранить</button></div>
+  </div>`);
+  const container = document.getElementById('bot-list').parentElement;
+  const old = document.getElementById('bot-rules-wrap');
+  if (old) old.remove();
+  box.id = 'bot-rules-wrap';
+  container.appendChild(box);
+  document.getElementById('btn-rule-add').onclick = () => addRuleRow();
+  document.getElementById('btn-rule-save').onclick = async () => {
+    const rows = [...document.querySelectorAll('.bot-rule-row')];
+    const rules = rows.map(r => ({
+      keyword: r.querySelector('.kw').value.trim(),
+      reply: r.querySelector('.rp').value.trim(),
+      enabled: true
+    })).filter(r => r.keyword && r.reply);
+    if (editingBot) await api('/api/bot/config', { name: editingBot.name, config: { rules } });
+    const wrap = document.getElementById('bot-rules-wrap');
+    if (wrap) wrap.remove();
+    loadBots();
+  };
+  (existingRules && existingRules.length ? existingRules : [null]).forEach(r => addRuleRow(r));
+}
+function addRuleRow(rule) {
+  const list = document.getElementById('bot-rule-list');
+  const row = document.createElement('div');
+  row.className = 'bot-rule-row';
+  row.innerHTML = `
+    <input class="kw" placeholder="Ключ. слово" value="${esc(rule && rule.keyword || '')}">
+    <input class="rp" placeholder="Ответ бота" value="${esc(rule && rule.reply || '')}">
+    <button class="bot-rm">✕</button>`;
+  row.querySelector('.bot-rm').onclick = () => row.remove();
+  list.appendChild(row);
+}
+
+async function createBot() {
+  const name = $('bot-name').value.trim();
+  const botToken = $('bot-token').value.trim();
+  if (!name || !botToken) { $('bot-error').textContent = 'Введите имя и токен'; return; }
+  const r = await api('/api/bot/create', { name, token: botToken });
+  if (!r.ok) { $('bot-error').textContent = r.data.error || 'Ошибка'; return; }
+  $('bot-error').textContent = '';
+  $('bot-name').value = ''; $('bot-token').value = '';
+  await loadBots();
+}
+
 // ================== СОБЫТИЯ ==================
 function bindStaticEvents() {
   // вкладки авторизации
   document.querySelectorAll('.auth-tab').forEach(t => t.onclick = () => {
     document.querySelectorAll('.auth-tab').forEach(x => x.classList.remove('active'));
     t.classList.add('active');
-    $('auth-submit').textContent = t.dataset.tab === 'login' ? 'Войти' : 'Создать аккаунт';
+    const isLogin = t.dataset.tab === 'login';
+    $('auth-submit').textContent = isLogin ? 'Войти' : 'Создать аккаунт';
+    document.querySelectorAll('.reg-only').forEach(x => x.style.display = isLogin ? 'none' : 'inline');
   });
 
   $('auth-form').onsubmit = async (e) => {
@@ -468,10 +633,12 @@ function bindStaticEvents() {
     const name = $('auth-name').value.trim();
     const password = $('auth-pass').value;
     const isLogin = document.querySelector('.auth-tab.active').dataset.tab === 'login';
+    const body = { name, password };
+    if (!isLogin) body.display_name = $('auth-display').value.trim();
     try {
       const res = await fetch('/api/' + (isLogin ? 'login' : 'register'), {
         method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ name, password })
+        body: JSON.stringify(body)
       });
       const data = await res.json();
       if (!res.ok) { $('auth-error').textContent = data.error; return; }
@@ -549,10 +716,10 @@ function bindStaticEvents() {
   $('chat-head-user').onclick = () => {
     if (!selectedUser) return;
     const p = profiles[selectedUser] || {name: selectedUser, color:'#2ea7ff', status:'нет статуса'};
-    $('pm-avatar').textContent = (p.name[0]||'?').toUpperCase();
+    $('pm-avatar').textContent = (displayName(p)[0]||'?').toUpperCase();
     $('pm-avatar').style.background = p.color;
-    $('pm-name').textContent = p.name;
-    $('pm-status').textContent = p.status || 'нет статуса';
+    $('pm-name').textContent = displayName(p) + (p.is_bot ? ' 🤖' : '');
+    $('pm-status').textContent = p.status || (p.is_bot ? 'бот всегда в сети' : 'нет статуса');
     $('pm-status-media').innerHTML = p.status_media ? (p.status_type === 'video' ? `<video src="${p.status_media}" controls></video>` : `<img src="${p.status_media}">`) : '';
     $('profile-modal').classList.remove('hidden');
   };
@@ -561,6 +728,21 @@ function bindStaticEvents() {
 
   // выход
   $('btn-logout').onclick = logOut;
+
+  // настройки
+  $('btn-open-settings').onclick = openSettings;
+  $('btn-settings-save').onclick = saveSettings;
+  $('settings-close').onclick = () => $('settings-modal').classList.add('hidden');
+  $('btn-color-random').onclick = () => {
+    const pal = ['#e53935','#8e24aa','#1e88e5','#00897b','#f4511e','#d81b60','#5e35b1','#039be5','#26a69a','#ec407a'];
+    $('set-color').value = pal[Math.floor(Math.random()*pal.length)];
+  };
+
+  // боты
+  $('btn-bots').onclick = openBots;
+  $('btn-bot-create').onclick = createBot;
+  $('bots-close').onclick = () => { $('bots-modal').classList.add('hidden'); };
+  $('btn-bot-clear') && ($('btn-bot-clear').onclick = () => { $('bot-error').textContent=''; });
 
   // закрытие модалок по клику на фон
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
