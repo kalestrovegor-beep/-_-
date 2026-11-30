@@ -28,7 +28,8 @@
     </div>
 
     <form id="auth-form">
-      <input id="auth-name" type="text" placeholder="Ваше имя (ник)" autocomplete="username" required>
+      <input id="auth-name" type="text" placeholder="Логин (уникальный: только латиница, цифры)" autocomplete="username" required>
+      <input id="auth-display" type="text" placeholder="Отображаемое имя (как вас видят)" class="reg-only">
       <input id="auth-pass" type="password" placeholder="Пароль" autocomplete="current-password" required>
       <button class="btn btn-primary btn-block" type="submit" id="auth-submit">Войти</button>
       <div id="auth-error" class="auth-error"></div>
@@ -47,6 +48,9 @@
   <aside class="sidebar">
     <div class="sb-head">
       <span class="brand">МЕССЕНДЖЕР</span>
+      <button class="icon-btn" id="btn-open-settings" title="Настройки">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 12a7.8 7.8 0 0 0-.1 1c0 .3 0 .7.1 1l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.8 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z"/></svg>
+      </button>
     </div>
 
     <div class="sb-profile" id="my-profile">
@@ -124,14 +128,71 @@
 </div>
 
 <!-- ПАНЕЛЬ ЭМОДЗИ -->
-<div class="panel-overlay hidden" id="emoji-overlay"></div>
-<div class="panel emoji-panel hidden" id="emoji-panel"><h4>Эмодзи</h4><div id="emoji-grid"></div></div>
+  <div class="panel-overlay hidden" id="emoji-overlay"></div>
+  <div class="panel emoji-panel hidden" id="emoji-panel"><h4>Эмодзи</h4><div id="emoji-grid"></div></div>
 
-<!-- ПАНЕЛЬ СТИКЕРОВ -->
-<div class="panel sticker-panel hidden" id="sticker-panel">
-  <h4>Стикеры</h4>
-  <div class="sticker-grid" id="sticker-grid"></div>
-</div>
+  <!-- ПАНЕЛЬ СТИКЕРОВ -->
+  <div class="panel sticker-panel hidden" id="sticker-panel">
+    <h4>Стикеры</h4>
+    <div class="sticker-grid" id="sticker-grid"></div>
+  </div>
+
+  <!-- ПАНЕЛЬ БОТОВ (BotFather) -->
+  <div class="modal hidden" id="bots-modal">
+    <div class="modal-card bots-card">
+      <div class="md-head">
+        <h3>🤖 BotFather</h3>
+        <button class="md-close" id="bots-close">✕</button>
+      </div>
+      <p class="bot-hint">Создай своего бота: придумай имя и вставь токен. Бот будет всегда в сети и сможет отвечать на сообщения по настройке ниже.</p>
+
+      <div class="bot-create">
+        <input id="bot-name" type="text" placeholder="Имя бота (например my_bot)">
+        <input id="bot-token" type="text" placeholder="Токен (любая строка)">
+        <button class="btn btn-primary btn-block" id="btn-bot-create">Создать бота</button>
+        <div id="bot-error" class="auth-error"></div>
+      </div>
+
+      <div class="bot-list-title">Мои боты</div>
+      <div id="bot-list" class="bot-list"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА НАСТРОЕК -->
+  <div class="modal hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="md-head">
+        <h3>⚙️ Настройки</h3>
+        <button class="md-close" id="settings-close">✕</button>
+      </div>
+
+      <div class="set-block">
+        <label>Отображаемое имя (что видят все)</label>
+        <input id="set-display-name" type="text" placeholder="Ваше красивое имя">
+      </div>
+
+      <div class="set-block">
+        <label>Цвет аватара</label>
+        <div class="color-row">
+          <input type="color" id="set-color" value="#2ea7ff">
+          <button class="btn btn-ghost btn-sm" id="btn-color-random">🎲 Случайный</button>
+        </div>
+      </div>
+
+      <div class="set-block">
+        <label>Логин (для входа)</label>
+        <div class="login-readonly" id="set-login">—</div>
+        <div class="bot-hint">Логин уникален и не меняется.</div>
+      </div>
+
+      <div class="md-btns">
+        <button class="btn btn-danger" id="btn-bots">🤖 BotFather</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="btn-settings-save">Сохранить</button>
+      </div>
+      <div id="settings-error" class="auth-error"></div>
+    </div>
+  </div>
 
 <!-- МОДАЛКА СТАТУСА -->
 <div class="modal hidden" id="status-modal">
