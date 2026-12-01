@@ -544,7 +544,14 @@ function renderBotList(bots) {
         <div class="bot-name">${esc(b.name)}</div>
         <div class="bot-tok">токен: ${esc(b.bot_token || '—')}</div>
       </div>
-      <button class="bot-del" data-del="${esc(b.name)}" title="Удалить">✕</button>`;
+      <div class="bot-ops">
+        <button class="bot-code" data-code="${esc(b.name)}" title="Код бота (шаблон для своего сервера)">💻 Код</button>
+        <button class="bot-del" data-del="${esc(b.name)}" title="Удалить">✕</button>
+      </div>`;
+    item.querySelector('[data-code]').onclick = (e) => {
+      e.stopPropagation();
+      copyBotCode(b);
+    };
     item.querySelector('[data-del]').onclick = async (e) => {
       e.stopPropagation();
       if (!confirm('Удалить бота?')) return;
@@ -558,6 +565,61 @@ function renderBotList(bots) {
 }
 
 let editingBot = null;
+
+function copyBotCode(b) {
+  const token = b.bot_token || 'ТВОЙ_ТОКЕН';
+  const code = `// ===== КОД БОТА "${b.name}" — запусти на СВОЁМ сервере =====
+// Твой код живёт у тебя. Он шлёт сообщения в чат через токен (как в Telegram).
+//
+// Пример на Node.js (сохрани как bot.js, запусти:  node bot.js)
+
+const BOT_TOKEN = '${token}';                       // токен бота
+const API_URL  = window.BOT_API || '${location.origin}';
+
+async function send(text) {
+  const r = await fetch(API_URL + '/api/bot/message', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + BOT_TOKEN },
+    body: JSON.stringify({ text })
+  });
+  return r.json();                                   // { ok: true }
+}
+
+// Пример: шлём приветствие
+send('Привет от бота ${b.name}! 🤖');
+
+// Для автопрлива по расписанию оберни send() в setInterval / cron у себя.
+`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(
+      () => alert('Код бота скопирован в буфер!\n\nВставь его на своём сервере и запусти (node bot.js).'),
+      () => showCodeModal(code)
+    );
+  } else {
+    showCodeModal(code);
+  }
+}
+
+function showCodeModal(code) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal';
+  wrap.id = 'code-modal';
+  wrap.innerHTML = `<div class="modal-card bots-card">
+    <div class="md-head"><h3>💻 Код бота</h3><button class="md-close" id="code-close">✕</button></div>
+    <p class="bot-hint">Ниже готовый шаблон. Скопируй текст, сохрани на своём компьютере/сервере и запусти <b>node bot.js</b>. Токен уже вставлен.</p>
+    <textarea readonly class="code-box" rows="16">${esc(code)}</textarea>
+    <div class="md-btns"><button class="btn btn-primary" id="code-copy">📋 Копировать</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#code-close').onclick = () => wrap.remove();
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+  wrap.querySelector('#code-copy').onclick = () => {
+    wrap.querySelector('.code-box').select();
+    document.execCommand('copy');
+    alert('Скопировано!');
+  };
+}
+
 async function openBotConfig(b) {
   editingBot = b;
   const r = await api('/api/bot/list', null, 'GET');
@@ -609,12 +671,23 @@ function addRuleRow(rule) {
 async function createBot() {
   const name = $('bot-name').value.trim();
   const botToken = $('bot-token').value.trim();
-  if (!name || !botToken) { $('bot-error').textContent = 'Введите имя и токен'; return; }
+  if (!name || !botToken) { $('bot-error').textContent = 'Введите имя и сгенерируйте токен'; return; }
   const r = await api('/api/bot/create', { name, token: botToken });
   if (!r.ok) { $('bot-error').textContent = r.data.error || 'Ошибка'; return; }
   $('bot-error').textContent = '';
   $('bot-name').value = ''; $('bot-token').value = '';
   await loadBots();
+}
+
+// ---------- Генерация токена по правилу: <цифры>:<буквы>@User#<n>_<имя> ----------
+function genToken() {
+  const name = $('bot-name').value.trim();
+  const digits = String(Math.floor(1000000000 + Math.random() * 9000000000));
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')[Math.floor(Math.random()*26)] +
+                  (Math.random()*1e15).toString(36).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+  const num = Math.floor(Math.random() * 999) + 1;
+  const safeName = (name || 'bot').replace(/[^A-Za-z0-9_\-]/g, '_');
+  return `${digits}:${letters}@User#${num}_${safeName}`;
 }
 
 // ================== СОБЫТИЯ ==================
@@ -741,6 +814,7 @@ function bindStaticEvents() {
   // боты
   $('btn-bots').onclick = openBots;
   $('btn-bot-create').onclick = createBot;
+  $('btn-token-gen').onclick = () => { $('bot-token').value = genToken(); };
   $('bots-close').onclick = () => { $('bots-modal').classList.add('hidden'); };
   $('btn-bot-clear') && ($('btn-bot-clear').onclick = () => { $('bot-error').textContent=''; });
 
