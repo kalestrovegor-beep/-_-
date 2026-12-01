@@ -59,7 +59,7 @@ input, textarea { font-family: inherit; }
 }
 .icon-btn:hover { background: var(--head); color: var(--text); }
 
-/* ---------- РђР’РўРћР РР—РђР¦РРЇ ---------- */
+/* ---------- РђР’РўРћР РР—РђР¦РРЇ ---------- */
 .auth-wrap {
   height: 100vh; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 0%, #1e3a52, var(--bg) 60%);
@@ -91,10 +91,10 @@ input, textarea { font-family: inherit; }
 .auth-error { color: #ff6b6b; font-size: 13px; min-height: 18px; margin-top: 10px; text-align: center; }
 .auth-hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; line-height: 1.4; }
 
-/* ---------- Р РђРЎРљР›РђР”РљРђ ---------- */
+/* ---------- Р РђРЎРљР›РђР”РљРђ ---------- */
 .app { display: flex; height: 100vh; }
 
-/* ---------- РЎРђР™Р”Р‘РђР  ---------- */
+/* ---------- РЎРђР™Р”Р‘РђР  ---------- */
 .sidebar {
   width: 340px; min-width: 260px; background: var(--sidebar);
   display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.05);
@@ -337,3 +337,14 @@ input, textarea { font-family: inherit; }
 
 /* Настройки: имя показывается только при регистрации */
 .reg-only { display: none; }
+
+
+/* BotFather: генерация токена, кнопка кода бота, окно кода */
+.token-row { display: flex; gap: 8px; margin-bottom: 9px; }
+.token-row input { flex: 1; margin-bottom: 0; background: var(--bg); color: var(--text); border: none; border-radius: 10px; padding: 11px 12px; font-size: 13px; outline: none; }
+.token-row input:focus { box-shadow: 0 0 0 2px var(--accent); }
+.bot-ops { display: flex; gap: 6px; flex-shrink: 0; }
+.bot-code { padding: 7px 11px; border-radius: 8px; background: var(--head); color: var(--accent2); font-weight: 600; font-size: 12px; }
+.bot-code:hover { background: var(--panel); }
+.code-box { width: 100%; background: #0b1219; color: #9ad1ff; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 12px; font-family: Consolas, monospace; font-size: 12px; resize: vertical; outline: none; }
+.bot-create input { margin-bottom: 9px; }
