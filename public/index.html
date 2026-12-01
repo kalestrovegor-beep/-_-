@@ -148,7 +148,10 @@
 
       <div class="bot-create">
         <input id="bot-name" type="text" placeholder="Имя бота (например my_bot)">
-        <input id="bot-token" type="text" placeholder="Токен (любая строка)">
+        <div class="token-row">
+          <input id="bot-token" type="text" placeholder="Токен" readonly>
+          <button class="btn btn-ghost btn-sm" id="btn-token-gen" title="Сгенерировать токен">🎲 Сгенерировать</button>
+        </div>
         <button class="btn btn-primary btn-block" id="btn-bot-create">Создать бота</button>
         <div id="bot-error" class="auth-error"></div>
       </div>
